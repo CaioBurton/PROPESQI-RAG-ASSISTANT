@@ -14,27 +14,35 @@ st.set_page_config(
     page_title="PROPESQI RAG Assistant",
     page_icon="📚",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
-# CSS customizado
+# Inicializa session state
+if "top_k" not in st.session_state:
+    st.session_state.top_k = 3  # Valor padrão: Balanceado
+
+# CSS customizado (suporte a tema claro/escuro)
 st.markdown("""
     <style>
     [data-testid="stMetricValue"] {
         font-size: 20px;
     }
     .source-box {
-        background-color: #f0f2f6;
+        background-color: rgba(0, 102, 204, 0.08);
+        color: inherit;
         padding: 10px;
         border-radius: 5px;
         margin: 5px 0;
+        border: 1px solid rgba(0, 102, 204, 0.25);
         border-left: 4px solid #0066cc;
     }
     .answer-box {
-        background-color: #e8f4f8;
+        background-color: rgba(0, 102, 204, 0.08);
+        color: inherit;
         padding: 15px;
         border-radius: 5px;
         margin: 10px 0;
+        border: 1px solid rgba(0, 102, 204, 0.25);
     }
     </style>
 """, unsafe_allow_html=True)
@@ -74,44 +82,6 @@ def call_api(endpoint: str, method: str = "GET", json_data: dict = None, files =
         return None
 
 
-# Sidebar
-with st.sidebar:
-    st.title("⚙️ Configurações")
-    
-    # Botão para verificar saúde da API
-    if st.button("Verificar Conexão com API"):
-        result = call_api("/health")
-        if result:
-            st.success("✅ API conectada com sucesso!")
-            col1, col2 = st.columns(2)
-            with col1:
-                st.metric("RAG Chain", "✅ Pronto" if result.get("rag_chain_ready") else "❌ Erro")
-            with col2:
-                st.metric("Vector Store", "✅ Pronto" if result.get("vectorstore_ready") else "❌ Erro")
-    
-    st.divider()
-    
-    # Estatísticas
-    st.subheader("📊 Índice de Documentos")
-    if st.button("Atualizar Estatísticas"):
-        stats = call_api("/api/stats")
-        if stats:
-            col1, col2 = st.columns(2)
-            with col1:
-                st.metric("Vetores Indexados", stats.get("total_vectors", 0))
-                st.metric("Chunks Total", stats.get("total_chunks", 0))
-            with col2:
-                st.metric("Documentos Únicos", stats.get("unique_documents", 0))
-                st.metric("Dimensionalidade", stats.get("embedding_dim", 0))
-            
-            # Lista de documentos
-            docs = stats.get("documents", [])
-            if docs:
-                st.write("**Documentos Indexados:**")
-                for doc in docs:
-                    st.caption(f"• {doc}")
-
-
 # Abas principais
 tab1, tab2, tab3 = st.tabs(["💬 Chat", "📤 Upload de Documentos", "🔧 Administração"])
 
@@ -124,26 +94,14 @@ with tab1:
     O assistente responderá com base apenas nas informações presentes nos documentos carregados.
     """)
     
-    # Controles
-    col1, col2 = st.columns([4, 1])
+    # Campo de pergunta
+    question = st.text_area(
+        "Sua pergunta:",
+        placeholder="Ex: Quais são os requisitos para participar do edital 2024?",
+        height=100,
+        label_visibility="collapsed"
+    )
     
-    with col1:
-        question = st.text_area(
-            "Sua pergunta:",
-            placeholder="Ex: Quais são os requisitos para participar do edital 2024?",
-            height=100,
-            label_visibility="collapsed"
-        )
-    
-    with col2:
-        top_k = st.slider(
-            "Documentos a consultar (top‑k):",
-            min_value=1,
-            max_value=10,
-            value=3,
-            help="Quantidade de documentos recuperados. Valores maiores podem aumentar tempo e custo.",
-            label_visibility="visible"
-        )
     # Botão de envio
     if st.button("🔍 Enviar Pergunta", type="primary", use_container_width=True):
         if not question.strip():
@@ -155,7 +113,7 @@ with tab1:
                     method="POST",
                     json_data={
                         "question": question,
-                        "top_k": top_k
+                        "top_k": st.session_state.top_k
                     }
                 )
             
@@ -164,7 +122,7 @@ with tab1:
                 st.markdown("### 📝 Resposta")
                 st.markdown(f'<div class="answer-box">{result.get("answer", "Sem resposta")}</div>', 
                            unsafe_allow_html=True)
-                
+
                 # Fontes
                 sources = result.get("sources", [])
                 if sources:
@@ -262,10 +220,82 @@ with tab3:
     st.header("🔧 Administração")
     
     # Subabas
-    admin_tab1, admin_tab2 = st.tabs(["Reindexação", "Deletar Documento"])
+    admin_tab1, admin_tab2, admin_tab3, admin_tab4 = st.tabs(["⚙️ Configurações", "📊 Estatísticas", "🔄 Reindexação", "🗑️ Deletar Documento"])
+    
+    # Configurações
+    with admin_tab1:
+        st.subheader("⚙️ Configurações do Sistema")
+        
+        st.write("Configure o comportamento do assistente.")
+        
+        # Seletor de modo de busca
+        retrieval_mode = st.selectbox(
+            "🎯 Modo de busca",
+            options=["🚀 Rápido (2 docs)", "⚖️ Balanceado (3 docs)", "📚 Completo (5 docs)"],
+            index=[2, 3, 5].index(st.session_state.top_k),
+            help="Controla quantos documentos são consultados. Mais documentos = respostas mais completas, mas mais lentas e custosas."
+        )
+        
+        # Mapear para número e salvar
+        mode_map = {
+            "🚀 Rápido (2 docs)": 2,
+            "⚖️ Balanceado (3 docs)": 3,
+            "📚 Completo (5 docs)": 5
+        }
+        st.session_state.top_k = mode_map[retrieval_mode]
+        
+        st.success(f"✅ Configurado para consultar **{st.session_state.top_k} documentos** por pergunta")
+        
+        st.divider()
+        
+        # Status da API
+        st.subheader("🔌 Status da Conexão")
+        result = call_api("/health")
+        if result:
+            col1, col2 = st.columns(2)
+            with col1:
+                rag_status = "✅ Pronto" if result.get("rag_chain_ready") else "❌ Erro"
+                st.metric("RAG Chain", rag_status)
+            with col2:
+                vs_status = "✅ Pronto" if result.get("vectorstore_ready") else "❌ Erro"
+                st.metric("Vector Store", vs_status)
+        else:
+            st.error("❌ API desconectada")
+    
+    # Estatísticas
+    with admin_tab2:
+        st.subheader("📊 Estatísticas do Índice")
+        
+        # Botão de atualização
+        if st.button("🔄 Atualizar Estatísticas", use_container_width=True):
+            st.rerun()
+        
+        stats = call_api("/api/stats")
+        
+        if stats:
+            col1, col2 = st.columns(2)
+            with col1:
+                st.metric("Vetores Indexados", stats.get("total_vectors", 0))
+                st.metric("Chunks Total", stats.get("total_chunks", 0))
+            with col2:
+                st.metric("Documentos Únicos", stats.get("unique_documents", 0))
+                st.metric("Dimensionalidade", stats.get("embedding_dim", 0))
+            
+            st.divider()
+            
+            # Lista de documentos
+            docs = stats.get("documents", [])
+            if docs:
+                st.write(f"**📄 Documentos Indexados ({len(docs)}):**")
+                for doc in docs:
+                    st.caption(f"• {doc}")
+            else:
+                st.info("ℹ️ Nenhum documento indexado")
+        else:
+            st.warning("⚠️ Não foi possível carregar estatísticas")
     
     # Reindexação
-    with admin_tab1:
+    with admin_tab3:
         st.subheader("Reindexar Documentos")
         
         st.write("""
@@ -303,7 +333,7 @@ with tab3:
                         st.rerun()
     
     # Deletar Documento
-    with admin_tab2:
+    with admin_tab4:
         st.subheader("Deletar Documento")
         
         st.write("Remove um documento indexado da base.")

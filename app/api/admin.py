@@ -101,10 +101,9 @@ async def upload_document(
         
         logger.info(f"Arquivo salvo: {file_path}")
         
-        # Carrega documento (configura Tesseract/Poppler via settings)
+        # Carrega documento (configura Tesseract via settings)
         loader = DocumentLoader(
-            tesseract_path=settings.tesseract_path,
-            poppler_path=settings.poppler_path
+            tesseract_path=settings.tesseract_path
         )
         document = loader.load_document(
             str(file_path),
@@ -218,10 +217,9 @@ async def reindex_documents(
         
         logger.info(f"Iniciando reindexação (from_scratch={from_scratch})")
         
-        # Carrega documentos (configura Tesseract/Poppler via settings)
+        # Carrega documentos (configura Tesseract via settings)
         loader = DocumentLoader(
-            tesseract_path=settings.tesseract_path,
-            poppler_path=settings.poppler_path
+            tesseract_path=settings.tesseract_path
         )
         documents = loader.load_documents_from_directory(
             str(raw_dir),

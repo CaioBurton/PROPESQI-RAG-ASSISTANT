@@ -5,7 +5,7 @@ Assistente virtual com Retrieval-Augmented Generation (RAG) para consultar docum
 ## Requisitos
 - Python 3.10+
 - Tesseract OCR (opcional, para PDFs escaneados)
-- Poppler (opcional, melhora conversão de PDF em imagem no Windows) ou PyMuPDF (fallback já incluído)
+- PyMuPDF (incluído, para conversão de PDF em imagem)
 
 ## Configuração
 1. Crie o ambiente:
@@ -44,7 +44,6 @@ streamlit run app/ui/streamlit_app.py
 - Embeddings locais (E5‑large) evitam consumo de APIs externas
 
 ## Troubleshooting
-- Poppler ausente no Windows: o OCR usa fallback PyMuPDF automaticamente
 - Tesseract ausente: PDFs escaneados não terão texto até instalar Tesseract
 
 ## Licença

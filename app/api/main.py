@@ -88,19 +88,16 @@ async def lifespan(app: FastAPI):
             embeddings_generator=embeddings_gen,
             llm_provider=settings.llm_provider,
             llm_config=llm_config,
-            top_k=settings.top_k_documents
+            top_k=settings.top_k_documents,
         )
-        
-        logger.info("Aplicação iniciada com sucesso")
-    
-    except Exception as e:
-        logger.error(f"Erro ao iniciar aplicação: {e}")
-        raise
-    
-    yield
-    
-    # Shutdown
-    logger.info("Encerrando aplicação...")
+        # ✅ Disponibiliza no estado da app
+        app.state.rag_chain = rag_chain
+        app.state.vectorstore = vectorstore
+        app.state.embeddings_gen = embeddings_gen
+
+        yield
+    finally:
+        pass
 
 
 # Cria aplicação FastAPI
@@ -110,6 +107,10 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan
 )
+
+app.include_router(chat_api.router)
+app.include_router(admin.router)
+
 
 # Adiciona CORS
 app.add_middleware(

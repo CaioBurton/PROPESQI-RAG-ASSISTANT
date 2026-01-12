@@ -39,8 +39,6 @@ class Settings(BaseSettings):
     
     # Tesseract
     tesseract_path: Optional[str] = None
-    # Poppler (necessário para pdf2image no Windows)
-    poppler_path: Optional[str] = None
     
     # Logging
     debug: bool = False

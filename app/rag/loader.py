@@ -17,15 +17,14 @@ logger = logging.getLogger(__name__)
 class DocumentLoader:
     """Carregador de documentos PDF."""
     
-    def __init__(self, tesseract_path: Optional[str] = None, poppler_path: Optional[str] = None):
+    def __init__(self, tesseract_path: Optional[str] = None):
         """
         Inicializa o carregador de documentos.
         
         Args:
             tesseract_path: Caminho para o executável do Tesseract (opcional)
-            poppler_path: Caminho para os binários do Poppler (opcional)
         """
-        self.ocr_processor = OCRProcessor(tesseract_path, poppler_path)
+        self.ocr_processor = OCRProcessor(tesseract_path)
         self.loaded_documents = []
     
     def load_document(
