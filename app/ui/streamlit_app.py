@@ -30,21 +30,41 @@ st.markdown("""
         font-size: 20px;
     }
     .source-box {
-        background-color: rgba(0, 102, 204, 0.08);
+        background-color: rgba(10, 79, 151, 0.08);
         color: inherit;
         padding: 10px;
         border-radius: 5px;
         margin: 5px 0;
-        border: 1px solid rgba(0, 102, 204, 0.25);
-        border-left: 4px solid #0066cc;
+        border: 1px solid rgba(10, 79, 151, 0.25);
+        border-left: 4px solid #0A4F97;
     }
     .answer-box {
-        background-color: rgba(0, 102, 204, 0.08);
+        background-color: rgba(10, 79, 151, 0.08);
         color: inherit;
         padding: 15px;
         border-radius: 5px;
         margin: 10px 0;
-        border: 1px solid rgba(0, 102, 204, 0.25);
+        border: 1px solid rgba(10, 79, 151, 0.25);
+    }
+    .footer-muted {
+        color: rgba(0, 0, 0, 0.6);
+    }
+
+    /* Dark mode overrides */
+    @media (prefers-color-scheme: dark) {
+        .source-box {
+            background-color: rgba(10, 79, 151, 0.18);
+            border: 1px solid rgba(10, 79, 151, 0.35);
+            border-left: 4px solid #0A4F97;
+        }
+        .answer-box {
+            background-color: rgba(10, 79, 151, 0.12);
+            border: 1px solid rgba(10, 79, 151, 0.30);
+        }
+        .footer-muted {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        a { color: #0A4F97; }
     }
     </style>
 """, unsafe_allow_html=True)
@@ -375,7 +395,7 @@ with tab3:
 # Footer
 st.divider()
 st.markdown("""
-    <div style='text-align: center; color: #888; font-size: 12px; margin-top: 20px;'>
+    <div class='footer-muted' style='text-align: center; font-size: 12px; margin-top: 20px;'>
         <p>PROPESQI RAG Assistant v0.1.0 | 
         <a href='http://localhost:8000/docs' target='_blank'>API Docs</a> | 
         <a href='http://localhost:8000/redoc' target='_blank'>ReDoc</a></p>
