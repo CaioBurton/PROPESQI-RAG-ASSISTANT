@@ -11,15 +11,13 @@ import time
 
 # Configuração da página
 st.set_page_config(
-    page_title="PROPESQI RAG Assistant",
+    page_title="Assistente RAG — Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI)",
     page_icon=None,
     layout="centered",
     initial_sidebar_state="collapsed"
 )
 
 # Inicializa session state
-if "top_k" not in st.session_state:
-    st.session_state.top_k = 3  # Valor padrão: Balanceado
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
@@ -104,16 +102,21 @@ def call_api(endpoint: str, method: str = "GET", json_data: dict = None, files =
         return None
 
 
+
+# Título centralizado acima das abas
+st.markdown("""
+    <h2 style='text-align: center; margin-top: 10px; margin-bottom: 30px;'>Assistente da Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI)</h2>
+""", unsafe_allow_html=True)
+
 # Abas principais
 tab1, tab2, tab3 = st.tabs(["Chat", "Upload de Documentos", "Administração"])
 
 # TAB 1: CHAT
 with tab1:
-    st.header("Assistente PROPESQI")
-    
     st.write("""
-    Faça perguntas sobre os documentos oficiais da PROPESQI (resoluções, editais, portarias e relatórios).
-    O assistente responderá com base apenas nas informações presentes nos documentos carregados.
+    Olá! Sou o assistente virtual da Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI).
+    Estou aqui para responder suas dúvidas sobre resoluções, editais, portarias e relatórios oficiais.
+    Fique à vontade para perguntar!
     """)
     
     # Campo de pergunta
@@ -136,7 +139,6 @@ with tab1:
                     method="POST",
                     json_data={
                         "question": question,
-                        "top_k": st.session_state.top_k,
                         "history": history_payload
                     }
                 )
@@ -258,24 +260,7 @@ with tab3:
         
         st.write("Configure o comportamento do assistente.")
         
-        # Seletor de modo de busca
-        retrieval_mode = st.selectbox(
-            "Modo de busca",
-            options=["Rápido (2 docs)", "Balanceado (3 docs)", "Completo (5 docs)"],
-            index=[2, 3, 5].index(st.session_state.top_k),
-            help="Controla quantos documentos são consultados. Mais documentos = respostas mais completas, mas mais lentas e custosas."
-        )
-        
-        # Mapear para número e salvar
-        mode_map = {
-            "Rápido (2 docs)": 2,
-            "Balanceado (3 docs)": 3,
-            "Completo (5 docs)": 5
-        }
-        st.session_state.top_k = mode_map[retrieval_mode]
-        
-        st.success(f"Configurado para consultar **{st.session_state.top_k} documentos** por pergunta")
-        
+        st.info("O número de documentos consultados por pergunta é definido pelo backend.")
         st.divider()
         
         # Status da API
@@ -396,7 +381,7 @@ with tab3:
 st.divider()
 st.markdown("""
     <div class='footer-muted' style='text-align: center; font-size: 12px; margin-top: 20px;'>
-        <p>PROPESQI RAG Assistant v0.1.0 | 
+        <p>Assistente RAG — Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI) v0.1.0 | 
         <a href='http://localhost:8000/docs' target='_blank'>API Docs</a> | 
         <a href='http://localhost:8000/redoc' target='_blank'>ReDoc</a></p>
     </div>

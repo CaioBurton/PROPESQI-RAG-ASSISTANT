@@ -119,7 +119,10 @@ async def upload_document(
         # Gera embeddings (reusa modelo via cache)
         embeddings_gen = get_embeddings_generator()
         chunk_texts = [chunk.content for chunk in chunks]
-        embeddings = embeddings_gen.encode(chunk_texts)
+        embeddings = embeddings_gen.encode(
+            chunk_texts,
+            batch_size=settings.embedding_batch_size
+        )
         
         # Adiciona ao vectorstore
         vectorstore = FAISSVectorStore(
@@ -239,7 +242,10 @@ async def reindex_documents(
         # Gera embeddings (reusa modelo via cache)
         embeddings_gen = get_embeddings_generator()
         chunk_texts = [chunk.content for chunk in all_chunks]
-        embeddings = embeddings_gen.encode(chunk_texts)
+        embeddings = embeddings_gen.encode(
+            chunk_texts,
+            batch_size=settings.embedding_batch_size
+        )
         
         # Reconstrói vectorstore
         vectorstore_path = Path(data_dir) / "vectorstore"

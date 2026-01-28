@@ -21,10 +21,15 @@ class EmbeddingsGenerator:
     
     # Modelos disponíveis e seus tamanhos de embedding
     AVAILABLE_MODELS = {
+        "multilingual-e5-large-instruct": {
+            "name": "intfloat/multilingual-e5-large-instruct",
+            "dim": 1024,
+            "description": "Modelo E5 multilíngue otimizado para instruções (RECOMENDADO para RAG e busca semântica)"
+        },
         "multilingual-e5-large": {
             "name": "intfloat/multilingual-e5-large",
             "dim": 1024,
-            "description": "Modelo E5 multilíngue otimizado (RECOMENDADO) - Melhor para documentos jurídicos"
+            "description": "Modelo E5 multilíngue base - bom para tarefas gerais"
         },
         "multilingual": {
             "name": "sentence-transformers/distiluse-base-multilingual-cased-v2",
@@ -32,9 +37,9 @@ class EmbeddingsGenerator:
             "description": "Model multilíngue otimizado para múltiplos idiomas"
         },
         "portuguese": {
-            "name": "intfloat/multilingual-e5-large",
+            "name": "intfloat/multilingual-e5-large-instruct",
             "dim": 1024,
-            "description": "Alias para multilingual-e5-large (compatibilidade)"
+            "description": "Alias para multilingual-e5-large-instruct (compatibilidade)"
         },
         "small": {
             "name": "all-MiniLM-L6-v2",
@@ -45,7 +50,7 @@ class EmbeddingsGenerator:
     
     def __init__(
         self,
-        model_name: str = "multilingual-e5-large",
+        model_name: str = "multilingual-e5-large-instruct",
         device: str = "cuda",
         cache_folder: Optional[str] = None
     ):

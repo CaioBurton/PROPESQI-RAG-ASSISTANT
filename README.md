@@ -33,6 +33,35 @@ python -m uvicorn app.api.main:app --host 0.0.0.0 --port 8000
 ```bash
 streamlit run app/ui/streamlit_app.py
 ```
+## Aceleração por GPU (Embeddings)
+Para acelerar a geração de embeddings com GPU (CUDA):
+
+- No arquivo de configuração, o dispositivo já está como `cuda` por padrão (`settings.embedding_device = "cuda"`). Você também pode usar `"auto"` para detecção automática.
+- Ajuste o tamanho de lote para melhor throughput na GPU em `settings.embedding_batch_size` (ex.: 64–128).
+
+Instalação do PyTorch com CUDA (Windows):
+
+1) Verifique sua versão suportada em https://pytorch.org/get-started/locally/
+2) Exemplo (CUDA 12.1):
+```powershell
+# Dentro do seu venv
+pip install --index-url https://download.pytorch.org/whl/cu121 torch torchvision torchaudio
+```
+
+Validação rápida:
+```powershell
+python - << 'PY'
+import torch
+print('CUDA disponível:', torch.cuda.is_available())
+if torch.cuda.is_available():
+	print('GPU:', torch.cuda.get_device_name(0))
+PY
+```
+
+Observações:
+- O projeto usa `sentence-transformers` e já passa `device='cuda'` quando disponível.
+- FAISS permanece em CPU (faiss-cpu) — a aceleração principal aqui é no cálculo dos embeddings.
+- Se `torch.cuda.is_available()` retornar False, instale o PyTorch com CUDA apropriado ao seu driver/NVIDIA e versão do Python.
 
 ## Upload e Chat
 - Upload: aba “📤 Upload de Documentos” na UI

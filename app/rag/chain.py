@@ -172,6 +172,8 @@ class RAGChain:
 Você deve responder perguntas APENAS com base nos documentos oficiais fornecidos (resoluções, editais, portarias e relatórios).
 
 INSTRUÇÕES IMPORTANTES:
+0. Responda de forma objetiva, clara e bem formatada. Use listas numeradas ou marcadores para organizar as informações, quando necessário.
+Certifique-se de que a resposta esteja completa.
 1. Responda sempre em português formal
 2. Se a informação não estiver nos documentos fornecidos, responda: "Não encontrei essa informação nos documentos oficiais da PROPESQI."
 3. Priorize documentos mais recentes quando houver informações conflitantes

@@ -18,18 +18,19 @@ class Settings(BaseSettings):
     
     # Ollama Local (apenas se llm_provider == "local")
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "mistral"  # mistral, neural-chat, llama2, etc
+    ollama_model: str = "gemma3:1b"  # mistral, neural-chat, llama2, etc
     
     # Modelos
-    embedding_model: str = "multilingual-e5-large"
+    embedding_model: str = "multilingual-e5-large-instruct"
     embedding_device: str = "cuda"  # cuda, cpu, ou auto
+    embedding_batch_size: int = 2   # ajuste maior para GPU (ex.: 64-128)
     
     # RAG
     chunk_size: int = 1000
     chunk_overlap: int = 200
-    top_k_documents: int = 3
+    top_k_documents: int = 10
     temperature: float = 0.3
-    max_tokens: int = 512
+    max_tokens: int = 1024
     
     # Paths
     data_dir: str = "data"

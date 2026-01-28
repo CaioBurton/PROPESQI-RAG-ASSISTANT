@@ -102,8 +102,8 @@ async def lifespan(app: FastAPI):
 
 # Cria aplicação FastAPI
 app = FastAPI(
-    title="PROPESQI RAG Assistant",
-    description="Assistente Virtual Institucional com RAG para PROPESQI/UFPI",
+    title="Assistente RAG — Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI)",
+    description="Assistente Virtual Institucional com RAG da Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI)",
     version="0.1.0",
     lifespan=lifespan
 )
@@ -135,9 +135,9 @@ def get_rag_chain() -> RAGChain:
 async def root():
     """Endpoint raiz."""
     return {
-        "name": "PROPESQI RAG Assistant API",
+        "name": "Assistente RAG — Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI) API",
         "version": "0.1.0",
-        "description": "Assistente Virtual com Retrieval-Augmented Generation",
+        "description": "Assistente Virtual com Retrieval-Augmented Generation da Pró-Reitoria de Pesquisa e Inovação (PROPESQI/UFPI)",
         "endpoints": {
             "chat": "/api/chat",
             "upload": "/api/upload",
